@@ -1,9 +1,7 @@
-
 # CODEX
 
 <p align="center">
-  <img src="https://img.shields.io/badge/CODEX-Termux%20Customization-00e676?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Platform-Termux-blue?style=for-the-badge">
+  <img src="https://img.shields.io/badge/CODEX-Termux%20%2F%20Linux%20Customization-00e676?style=for-the-badge">
 </p>
 
 ```text
@@ -16,7 +14,7 @@
 ```
 
 <p align="center">
-  <b>Make Your Termux More Stylish With CODEX</b>
+  <b>Make Your Terminal More Stylish With CODEX</b>
 </p>
 
 ---
@@ -24,14 +22,13 @@
 ## 🔮 Features
 
 - Advanced Command System
-- Advanced Exit Terminal
 - Custom Terminal Banner
-- Automatic Banner Update
+- Automatic Version Update Notification
 - Stylish ASCII Art
 - Usage Timer
 - Custom Username
-- Termux Customization
-- And More...
+- Termux / Linux Customization
+- Interactive CODEX Style Customizer
 
 ---
 
@@ -41,39 +38,55 @@
 |:---|:---|
 | `help` | Open CODEX Help Menu |
 | `uninstall` | Restore Default Terminal |
-| `rename` | Change Banner Name |
-| `update` | Update CODEX Banner |
-| `codex` | Customize Termux Style |
-| `dev` | Contact Developer |
-| `report` | Report an Issue |
+| `bname` | Change Banner Name |
+| `codex` | Customize Terminal Style |
 
 ---
 
 ## 📱 Installation
 
-**Run the following command in Termux:**
+**Termux:**
 
 ```bash
-pkg update -y && pkg upgrade -y -o Dpkg::Options::="--force-confold" && for p in curl git ncurses-utils jq python; do command -v "$p" >/dev/null 2>&1 || pkg install -y "$p"; done && git clone https://github.com/ALAMIN2K7/CODEX.git && cd CODEX && chmod +x * && bash install.sh
+git clone https://github.com/ITSMEALAMINBRO/CODEX.git && cd CODEX && chmod +x install.sh && bash install.sh
+```
+
+**Linux (Debian / Ubuntu / Kali):**
+
+```bash
+git clone https://github.com/ITSMEALAMINBRO/CODEX.git && cd CODEX && chmod +x install.sh && bash install.sh
 ```
 
 ---
 
-## ✨ Help Menu
+## 🔄 Automatic Version Check
 
-After installation, open the CODEX Help Menu:
+CODEX keeps its installed version in `files/version`. On startup, CODEX checks the same `version` file from the main repository:
 
-```bash
-help
+```text
+https://github.com/ITSMEALAMINBRO/CODEX
+```
+
+When the remote version is newer, CODEX automatically shows an update notification and offers to install the new version.
+
+To publish a new version, update:
+
+```text
+files/version
+```
+
+For example:
+
+```text
+1.1.0
 ```
 
 ---
 
 ## ⚙️ Requirements
 
-- Android Device
-- Termux
-- Internet Connection
+- Termux or Debian / Ubuntu / Kali Linux
+- Internet connection during installation
 
 ---
 
@@ -81,14 +94,14 @@ help
 
 **MOHAMMAD ALAMIN**
 
-GitHub: [@ALAMIN2K7](https://github.com/ALAMIN2K7)
+GitHub: [@ITSMEALAMINBRO](https://github.com/ITSMEALAMINBRO)
 
-Project: [CODEX](https://github.com/ALAMIN2K7/CODEX)
+Project: [CODEX](https://github.com/ITSMEALAMINBRO/CODEX)
 
 ---
 
 <p align="center">
   <b>✨ Thank You For Using CODEX ✨</b>
   <br>
-  Made With ❤️ For Termux
+  Made With ❤️ For Termux & Linux
 </p>
