@@ -1,7 +1,5 @@
 #!/bin/bash
-
 clear
-
 if [ -d "/data/data/com.termux/files/usr/" ]; then
     if [ -d "$HOME/.toolx" ]; then
         chmod -R 777 "$HOME/.toolx" 2>/dev/null
@@ -17,14 +15,13 @@ else
         fi
     fi
 fi
-
 mkdir -p "$HOME/.CODEX"
 mkdir -p "$HOME/.Codex-simu"
 mkdir -p "$HOME/.codex"
 mkdir -p "$HOME/.codex/def"
 mkdir -p "$HOME/.codex/art"
 
-# dx colors
+# colors
 r='\033[1;91m'
 p='\033[1;95m'
 y='\033[1;93m'
@@ -33,11 +30,12 @@ n='\033[1;00m'
 b='\033[1;94m'
 c='\033[1;96m'
 
-# this logic is added by ox-codex-!
+# Symbol
+# this logic is modified by alamin
 if [ -d "/data/data/com.termux/files/usr/" ]; then
-    icon="〄"
+    icon="❖"
 else
-    icon="ଲ"
+    icon="⌘"
 fi
 
 D='\033[1;92m[\033[1;00m'$icon'\033[1;92m]\033[1;93m'
@@ -47,10 +45,33 @@ C='\033[1;92m[\033[1;00m</>\033[1;92m]\033[92m'
 lm='\033[96m▱▱▱▱▱▱▱▱▱▱▱▱\033[0m'$icon'\033[96m▱▱▱▱▱▱▱▱▱▱▱▱\033[1;00m'
 dm='\033[93m▱▱▱▱▱▱▱▱▱▱▱▱\033[0m'$icon'\033[93m▱▱▱▱▱▱▱▱▱▱▱▱\033[1;00m'
 
-# dx icon
+# icon
+OS="\uf6a6"
+HOST="\uf6c3"
 KER="\uf83c"
+UPT="\uf49b"
+PKGS="\uf8d6"
+SH="\ue7a2"
+TERMINAL="\uf489"
+CHIP="\uf2db"
+CPUI="\ue266"
+HOMES="\uf015"
+
+
+# Device Detection
+if command -v getprop &>/dev/null; then
+    MODEL=$(getprop ro.product.model)
+    VENDOR=$(getprop ro.product.manufacturer)
+else
+    MODEL=$(uname -n)
+    VENDOR=$(uname -s)
+fi
+devicename="${VENDOR} ${MODEL}"
+THRESHOLD=100
+random_number=$(( RANDOM % 2 ))
 
 if [ -d "/data/data/com.termux/files/usr/" ]; then
+   
     exit_script() {
         clear
         echo
@@ -58,7 +79,7 @@ if [ -d "/data/data/com.termux/files/usr/" ]; then
         echo -e ""
         echo -e "${c}              (\_/)"
         echo -e "              (${y}^_^${c})     ${A} ${g}Hey dear${c}"
-        echo -e "             ⊂(___)づ  ⋅˚₊‧ ଳ ‧₊˚ ⋅"
+        echo -e "             ⊂(___)づ  ⋅˚₊‧ ⌘ ‧₊˚ ⋅"              
         echo -e "\n ${g}[${n}${KER}${g}] ${c}Exiting ${g}Codex Banner \033[1;36m"
         echo
         cd "$HOME"
@@ -67,6 +88,7 @@ if [ -d "/data/data/com.termux/files/usr/" ]; then
         exit 0
     }
 else
+    # Fixed by ox-codex-! to prevent killed status prints
     exit_script() {
         trap - SIGINT SIGTSTP EXIT
         clear
@@ -75,8 +97,8 @@ else
         echo -e ""
         echo -e "${c}              (\_/)"
         echo -e "              (${y}^_^${c})     ${A} ${g}Hey dear${c}"
-        echo -e "             ⊂(___)づ  ⋅˚₊‧ ଳ ‧₊˚ ⋅"
-        echo -e "\n ${g}[${n}${KER}${g}] ${c} ${c}Exiting ${g}Codex Banner \033[1;36m"
+        echo -e "             ⊂(___)づ  ⋅˚₊‧ ⌘ ‧₊˚ ⋅"              
+        echo -e "\n ${g}[${n}${KER}${g}] ${c}Exiting ${g}Codex Banner \033[1;36m"
         echo
         cd "$HOME"
         rm -rf "$HOME/CODEX" >/dev/null 2>&1
@@ -85,7 +107,6 @@ else
         exit 0
     }
 fi
-
 if command -v tput &>/dev/null; then
     echo ""
 else
@@ -111,36 +132,100 @@ fi
 
 trap exit_script SIGINT SIGTSTP
 
+check_disk_usage() {
+    local threshold=${1:-$THRESHOLD}
+    local total_size=$(df -h "$HOME" | awk 'NR==2 {print $2}')
+    local used_size=$(df -h "$HOME" | awk 'NR==2 {print $3}')
+    local disk_usage=$(df "$HOME" | awk 'NR==2 {print $5}' | sed 's/%//g')
+
+    if [ "$disk_usage" -ge "$threshold" ]; then
+        echo -e "${g}[${n}\uf0a0${g}] ${r}WARN: ${y}Disk Full ${g}${disk_usage}% ${c}| ${c}U${g}${used_size} ${c}of ${c}T${g}${total_size}"
+    else
+        echo -e "${y}Disk usage: ${g}${disk_usage}% ${c}| ${g}${used_size}"
+    fi
+}
+data=$(check_disk_usage)
+
 start() {
     clear
-    tput civis 2>/dev/null
-    L='\e[38;5;154m'
+    tput civis
+    LIME='\e[38;5;154m'
     C='\e[38;5;51m'
-    G='\e[38;5;245m'
+    BLINK='\e[5m'
     N='\e[0m'
-    W=$(tput cols 2>/dev/null || echo 80)
-
-    type() {
-        local text="$1" color="$2"
-        local col=$(((W-${#text})/2))
-        ((col<0)) && col=0
-        tput cup "$3" "$col"
-        for ((i=0;i<${#text};i++)); do
-            printf "${color}%s${N}" "${text:i:1}"
-            sleep 0.025
-        done
+    TOTAL_CHARS=0
+    texts=(
+        "「 CODEX STARTED 」"
+    )
+    for t in "${texts[@]}"; do
+        TOTAL_CHARS=$((TOTAL_CHARS + ${#t}))
+    done
+    CURRENT_CHAR=0
+    update_progress() {
+        local percentage=$(( CURRENT_CHAR * 100 / TOTAL_CHARS ))
+        if [ "$percentage" -gt 100 ]; then percentage=100; fi
+        local term_width=$(tput cols)
+        local bar_width=$((term_width - 20))
+        if [ "$bar_width" -gt 50 ]; then bar_width=50; fi
+        local padding=$(( (term_width - bar_width - 10) / 2 ))
+        local filled=$(( percentage * bar_width / 100 ))
+        local empty=$(( bar_width - filled ))
+        local f_bar=$(printf "%${filled}s" "")
+        local e_bar=$(printf "%${empty}s" "")
+        tput sc
+        tput cup 2 0
+        tput el
+        printf "%${padding}s${LIME}[\e[48;5;154m%s\e[0m\e[48;5;236m%s\e[0m${LIME}] ${C}%3d%%${N}" "" "$f_bar" "$e_bar" "$percentage"
+        tput rc
     }
-
-    type "WELCOME TO CODEX" "$L" 0
-    type "Your Journey Begins Here" "$C" 2
-    type "Preparing your terminal experience..." "$G" 3
-    type "PLEASE WAIT..." "$G" 5
-    sleep 2
-    tput cnorm 2>/dev/null
+    type_effect() {
+        local text="$1"
+        local delay="$2"
+        local term_width=$(tput cols)
+        local text_length=${#text}
+        local padding=$(( (term_width - text_length) / 2 ))
+        printf "%${padding}s" ""
+        for ((i=0; i<${#text}; i++)); do
+            CURRENT_CHAR=$((CURRENT_CHAR + 1))
+            update_progress
+            printf "${LIME}${BLINK}${text:$i:1}${N}"
+            if (( RANDOM % 1 == 0 )); then
+                printf "\e[48;5;51m \e[0m"
+                printf "\b \b"
+            fi
+            sleep "$delay"
+        done
+        echo
+        echo
+    }
+    tput cup 5 0
+    type_effect "${texts[0]}" 0.01
+    sleep 0.1
+    type_effect "${texts[1]}" 0.02
+    sleep 0.1
+    type_effect "${texts[2]}" 0.02
+    sleep 0.1
+    type_effect "${texts[3]}" 0.02
+    sleep 0.1
+    type_effect "${texts[4]}" 0.02
+    sleep 0.1
+    type_effect "${texts[5]}" 0.02
+    sleep 1
+    tput cnorm
     clear
 }
-
 start
+
+
+tr() {
+    if ! command -v curl &>/dev/null; then
+        if [ -d "/data/data/com.termux/files/usr/" ]; then
+            pkg install curl -y &>/dev/null 2>&1
+        else
+            sudo apt install curl -y &>/dev/null 2>&1
+        fi
+    fi
+}
 
 IS_TERMUX=0
 [[ -n "${TERMUX_VERSION:-}" || "${PREFIX:-}" == *com.termux* ]] && IS_TERMUX=1
@@ -169,6 +254,7 @@ pm(){
 
 export GIT_TERMINAL_PROMPT=0
 export PATH="$HOME/.local/bin:$PATH"
+FAILED=()
 
 tmp=$(mktemp -d) || exit 1
 pid=""
@@ -177,8 +263,7 @@ kill_tree(){
     local t=$1 s l c f
     for s in /proc/[0-9]*/stat; do
         read -r l <"$s" 2>/dev/null || continue
-        c=${s#/proc/}
-        c=${c%/stat}
+        c=${s#/proc/}; c=${c%/stat}
         f=(${l##*) })
         [[ ${f[1]} == "$t" ]] && kill_tree "$c"
     done
@@ -198,30 +283,18 @@ cleanup(){
     command rm -rf "$tmp" 2>/dev/null
     return 0
 }
-
 trap cleanup EXIT
 trap 'echo; exit 130' INT
 trap 'echo; exit 143' TERM
 trap '' TSTP
 
-installed(){
-    dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'
-}
-
-available(){
-    apt-cache show "$1" >/dev/null 2>&1
-}
+installed(){ dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'; }
+available(){ apt-cache show "$1" >/dev/null 2>&1; }
 
 run_job(){
     local label=$1 pos=0 dir=1 i rc bar
     shift
-
-    if command -v lolcat >/dev/null 2>&1; then
-        printf '%s\n' "Installing ${label}" | lolcat -a -d 15 2>/dev/null || \
-            echo -e "${A} ${b}Installing ${g}${label}${n}"
-    else
-        echo -e "${A} ${b}Installing ${g}${label}${n}"
-    fi
+    echo -e "\n${A} ${b}Installing ${g}${label}${n}"
 
     "$@" </dev/null >"$tmp/log" 2>&1 &
     pid=$!
@@ -229,56 +302,31 @@ run_job(){
     while kill -0 "$pid" 2>/dev/null; do
         bar=""
         for ((i=0; i<10; i++)); do
-            if ((i >= pos && i < pos+3)); then
-                bar+="${g}▰${n}"
-            else
-                bar+="${c}▱${n}"
-            fi
+            if ((i >= pos && i < pos+3)); then bar+="${g}▰${n}"; else bar+="${c}▱${n}"; fi
         done
-
-        printf '\r\033[2K %b[%b%s%b] %b' \
-            "$g" "$n" "$label" "$g" "$bar"
-
+        printf '\r\033[2K %b[%b%s%b] %b' "$g" "$n" "$label" "$g" "$bar"
         sleep 0.1 2>/dev/null || read -t 0.1 2>/dev/null
-
         ((pos+=dir))
-        if ((pos >= 7)); then
-            dir=-1
-        elif ((pos <= 0)); then
-            dir=1
-        fi
+        if ((pos >= 7)); then dir=-1; elif ((pos <= 0)); then dir=1; fi
     done
 
-    wait "$pid" 2>/dev/null
-    rc=$?
-    pid=""
+    wait "$pid" 2>/dev/null; rc=$?; pid=""
 
     bar=""
-
     if ((rc == 0)); then
-        for ((i=0; i<10; i++)); do
-            bar+="${g}▰${n}"
-        done
-        printf '\r\033[2K %b[%b%s%b] %b | %binstalled%b\n' \
-            "$g" "$n" "$label" "$g" "$bar" "$g" "$n"
+        for ((i=0; i<10; i++)); do bar+="${g}▰${n}"; done
+        printf '\r\033[2K %b[%b%s%b] %b | %binstalled%b\n' "$g" "$n" "$label" "$g" "$bar" "$g" "$n"
         return 0
     fi
 
-    for ((i=0; i<10; i++)); do
-        bar+="${c}▱${n}"
-    done
-
-    printf '\r\033[2K %b[%b%s%b] %b | %bFAIL%b\n' \
-        "$g" "$n" "$label" "$g" "$bar" "$r" "$n"
-
+    for ((i=0; i<10; i++)); do bar+="${c}▱${n}"; done
+    printf '\r\033[2K %b[%b%s%b] %b | %bFAIL%b\n' "$g" "$n" "$label" "$g" "$bar" "$r" "$n"
     if [[ -s "$tmp/log" ]]; then
         echo -e "${E} last log lines:${n}"
         tail -n 5 "$tmp/log" | sed 's/^/    /'
     fi
-
     return "$rc"
 }
-
 spin(){
     local action_type=$1
     shift
@@ -286,10 +334,7 @@ spin(){
     case "$action_type" in
         "purge_legacy")
             if [ -d "/data/data/com.termux/files/usr/" ]; then
-                [ -d "$HOME/.toolx" ] && {
-                    chmod -R 777 "$HOME/.toolx" 2>/dev/null
-                    rm -rf "$HOME/.toolx" 2>/dev/null
-                }
+                [ -d "$HOME/.toolx" ] && { chmod -R 777 "$HOME/.toolx" 2>/dev/null; rm -rf "$HOME/.toolx" 2>/dev/null; }
             else
                 [ -d "$HOME/.toolx" ] && {
                     chmod -R 777 "$HOME/.toolx" 2>/dev/null
@@ -301,16 +346,11 @@ spin(){
                 }
             fi
             ;;
-
         "update")
             local i
-            for i in 1 2 3; do
-                pm update && return 0
-                sleep 2
-            done
+            for i in 1 2 3; do pm update && return 0; sleep 2; done
             return 1
             ;;
-
         "upgrade")
             local i
             for i in 1 2 3; do
@@ -320,41 +360,38 @@ spin(){
             done
             return 1
             ;;
-
         "pkg")
             local w=$1
             installed "$w" && return 0
-
             if ! available "$w"; then
                 return 0
             fi
-
             run_job "$w" pm install --fix-missing "$w"
             ;;
-
         "lolcat")
             command -v lolcat >/dev/null 2>&1 && return 0
-
+           
+            # Try apt first on Linux if available
             if ((IS_TERMUX == 0)) && available lolcat; then
                 run_job "lolcat" pm install lolcat && return 0
             fi
-
+           
+            # Try python pip with safe flags for modern Linux & Termux
             local py
             py=$(command -v python3 || command -v python)
-
             if [[ -n "$py" ]]; then
                 run_job "lolcat" "$py" -m pip install --break-system-packages lolcat 2>/dev/null || \
                 run_job "lolcat" "$py" -m pip install lolcat 2>/dev/null || true
             fi
-
+           
+           
             if ! command -v lolcat >/dev/null 2>&1 && command -v gem >/dev/null 2>&1; then
                 run_job "lolcat" $SUDO gem install lolcat 2>/dev/null || true
             fi
-
+           
             command -v lolcat >/dev/null 2>&1 && return 0
-            return 0
+            return 0  
             ;;
-
         "git_clone")
             local repo_url=$1 target_dir=$2
             [[ -d "$target_dir" ]] && return 0
@@ -365,113 +402,112 @@ spin(){
 
 setup_termux_paths() {
     mkdir -p "$HOME/.codex"
-
     ox="$HOME/.termux"
     mkdir -p "$ox"
-
     dx="$ox/font.ttf"
     simu="$ox/colors.properties"
-
+   
     [ ! -f "$dx" ] && cp "$HOME/CODEX/files/font.ttf" "$ox"
     [ ! -f "$simu" ] && cp "$HOME/CODEX/files/colors.properties" "$ox"
-
+   
+    # def & art
     mkdir -p "$HOME/.codex/def"
     mkdir -p "$HOME/.codex/art"
-
     def="$HOME/.codex/def"
     art="$HOME/.codex/art"
-
+    
     [ ! -f "$def" ] && cp "$HOME/CODEX/files/font.ttf" "$def"
     [ ! -f "$def" ] && cp "$HOME/CODEX/files/colors.properties" "$def"
+    
     [ ! -f "$art" ] && cp "$HOME/CODEX/files/art/art1" "$art"
     [ ! -f "$art" ] && cp "$HOME/CODEX/files/art/art2" "$art"
-
+    
+    mv "$HOME/CODEX/files/codecat" "$PREFIX/bin/" && chmod +x "$PREFIX/bin/codecat"
+   
     mv "$HOME/CODEX/files/uninstall" "$HOME/.codex/" && chmod +x "$HOME/.codex/uninstall"
     mv "$HOME/CODEX/files/codex" "$HOME/.codex/" && chmod +x "$HOME/.codex/codex"
     mv "$HOME/CODEX/files/bname" "$HOME/.codex/" && chmod +x "$HOME/.codex/bname"
+    mv "$HOME/CODEX/files/simu" "$PREFIX/bin/" && chmod +x "$PREFIX/bin/simu"
     mv "$HOME/CODEX/files/dev" "$HOME/.codex/" && chmod +x "$HOME/.codex/dev"
-
+    mv "$HOME/CODEX/files/update" "$HOME/.codex/" && chmod +x "$HOME/.codex/update"
     mv "$HOME/CODEX/files/help" "$HOME/.codex/" && chmod +x "$HOME/.codex/help"
-
+    mv "$HOME/CODEX/files/code" "$PREFIX/bin/" && chmod +x "$PREFIX/bin/code"
     chsh -s zsh >/dev/null 2>&1 &
     termux-reload-settings
 }
 
 setup_linux_paths() {
+
+    # def & art
     mkdir -p "$HOME/.codex/def"
     mkdir -p "$HOME/.codex/art"
-
     def1="$HOME/.codex/def"
     art1="$HOME/.codex/art"
-
+    
     [ ! -f "$def1" ] && cp "$HOME/CODEX/files/font.ttf" "$def1"
+    
     [ ! -f "$art1" ] && cp "$HOME/CODEX/files/art/art1" "$art1"
     [ ! -f "$art1" ] && cp "$HOME/CODEX/files/art/art2" "$art1"
 
     su=""
     [ "$(id -u)" -ne 0 ] && su="sudo"
-
     mkdir -p "$HOME/.codex"
     mkdir -p "$HOME/.local/share/fonts"
-
     cp "$HOME/CODEX/files/font.ttf" "$HOME/.local/share/fonts/"
-
-    command -v fc-cache >/dev/null 2>&1 || \
-        $su apt-get install -y fontconfig >/dev/null 2>&1 </dev/null
-
-    command -v fc-cache >/dev/null 2>&1 && \
-        fc-cache -f >/dev/null 2>&1
-
-
-    mv "$HOME/CODEX/files/uninstall" "$HOME/.codex/" && \
-        chmod +x "$HOME/.codex/uninstall"
-
-    mv "$HOME/CODEX/files/codex" "$HOME/.codex/" && \
-        chmod +x "$HOME/.codex/codex"
-
-    mv "$HOME/CODEX/files/bname" "$HOME/.codex/" && \
-        chmod +x "$HOME/.codex/bname"
-
-    mv "$HOME/CODEX/files/dev" "$HOME/.codex/" && \
-        chmod +x "$HOME/.codex/dev"
-
-    mv "$HOME/CODEX/files/help" "$HOME/.codex/" && \
-        chmod +x "$HOME/.codex/help"
-
+    command -v fc-cache >/dev/null 2>&1 || $su apt-get install -y fontconfig >/dev/null 2>&1 </dev/null
+    command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1
+   
+    $su mv "$HOME/CODEX/files/codecat" "/usr/local/bin/" && $su chmod +x "/usr/local/bin/codecat"
+   
+    mv "$HOME/CODEX/files/uninstall" "$HOME/.codex/" && chmod +x "$HOME/.codex/uninstall"
+    mv "$HOME/CODEX/files/codex" "$HOME/.codex/" && chmod +x "$HOME/.codex/codex"
+    mv "$HOME/CODEX/files/bname" "$HOME/.codex/" && chmod +x "$HOME/.codex/bname"
+    mv "$HOME/CODEX/files/dev" "$HOME/.codex/" && chmod +x "$HOME/.codex/dev"
+    $su mv "$HOME/CODEX/files/simu" "/usr/local/bin/" && $su chmod +x "/usr/local/bin/simu"
+    mv "$HOME/CODEX/files/update" "$HOME/.codex/" && chmod +x "$HOME/.codex/update"
+    mv "$HOME/CODEX/files/help" "$HOME/.codex/" && chmod +x "$HOME/.codex/help"
+    $su mv "$HOME/CODEX/files/code" "/usr/local/bin/" && $su chmod +x "/usr/local/bin/code"
 }
 
-dxnetcheck() {
+networkcheck() {
     clear
     echo
-    echo -e "                     ${g}Uhu"
-    echo -e "${c}                        (\_/)"
-    echo -e "                        (${y}^_^${c})"
-    echo -e "                       ⊂(___)づ"
+    echo -e "                           ${g}Connecting...${n}"
+    echo -e "                     ${c}(\\_/)"
+    echo -e "                    ( ${y}•ᴗ•${c} )"
+    echo -e "                    / > ${g}❖${c} \\"
     echo
-    echo -e "                ${g}╔════════════════╗"
-    echo -e "                ${g}║ ${n}</>  ${c}CODEX-X${g}   ║"
-    echo -e "                ${g}╚════════════════╝"
-    echo -e "  ${g}╔════════════════════════════════════════════╗"
-    echo -e "  ${g}║  ${y} Checking Your Internet Connection¡ ${g}      ║"
-    echo -e "  ${g}╚════════════════════════════════════════════╝${n}"
-
+    echo -e "             ${g}╭────────────────────╮"
+    echo -e "             ${g}│   ${n}⌘  ${c}CODEX-X  ${n}⌘    ${g}│"
+    echo -e "             ${g}╰────────────────────╯"
+    echo -e "  ${g}╭────────────────────────────────────────────╮"
+    echo -e "  ${g}│   ${y}❖ Checking Your Internet Connection ❖    ${g}│"
+    echo -e "  ${g}╰────────────────────────────────────────────╯${n}"
     while true; do
         curl --silent --head --fail https://github.com > /dev/null
-
         if [ "$?" != 0 ]; then
-            echo -e "              ${g}╔══════════════════╗"
-            echo -e "              ${g}║${C} ${r}No Internet ${g}║"
-            echo -e "              ${g}╚══════════════════╝"
+            echo -e "            ${g}╭──────────────────────╮"
+            echo -e "            ${g}│   ${r}✘ No Internet ✘    ${g}│"
+            echo -e "            ${g}╰──────────────────────╯${n}"
             sleep 2.5
         else
             break
         fi
     done
-
     clear
 }
 
-donotchange() {
+
+sync_id() {
+local CODEX="https://codex-server-mauve.vercel.app"
+UPDATE_LOG="$HOME/.codex_update_id.txt"
+    if command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+        local sid=$(curl -s --connect-timeout 5 "$CODEX/update" 2>/dev/null | jq -r '.id' 2>/dev/null | tr -d '[:space:]')
+        [ -n "$sid" ] && [ "$sid" != "null" ] && echo "$sid" > "$UPDATE_LOG"
+    fi
+}
+
+setup_banner() {
     clear
     echo
     echo
@@ -482,17 +518,16 @@ donotchange() {
     echo
     echo -e " ${A} ${c}Please Enter Your ${g}Banner Name${c}"
     echo
-
     while true; do
         read -p "$(echo -e "${c}${A}──[Enter Your Name]────► ${n}")" name
         echo
-
+       
         if [[ -z "$name" ]]; then
             echo -e " ${E} ${r}Name cannot be empty!${c}"
             echo
             continue
         fi
-
+       
         if [[ ! "$name" =~ ^[a-zA-Z0-9[:space:]-]+$ ]]; then
             echo -e " ${E} ${r}Invalid Input! No fancy fonts or symbols.\n ${E} ${r}Use letters, numbers, hyphens & spaces only.${c}"
             echo
@@ -501,8 +536,8 @@ donotchange() {
 
         name="${name^^}"
         name="${name// /-}"
-        len=${#name}
 
+        len=${#name}
         if [[ $len -ge 1 && $len -le 8 ]]; then
             break
         else
@@ -513,17 +548,15 @@ donotchange() {
 
     if [ -d "/data/data/com.termux/files/usr/" ]; then
         _P="${PREFIX:-/data/data/com.termux/files/usr}"
-
         for _f in motd motd.sh; do
-            [ -f "$_P/etc/$_f" ] && \
-                mv -f "$_P/etc/$_f" "$HOME/.CODEX/$_f" 2>/dev/null
+            [ -f "$_P/etc/$_f" ] && mv -f "$_P/etc/$_f" "$HOME/.CODEX/$_f" 2>/dev/null
         done
-
         D1="$HOME/.termux"
     else
         D1="$HOME/.CODEX"
     fi
-
+   
+    
     mkdir -p "$D1"
 
     USERNAME_FILE="$D1/usernames.txt"
@@ -532,14 +565,16 @@ donotchange() {
     OUTPUT_ZSHRC="$HOME/.zshrc"
     OUTPUT_THEME="$HOME/.oh-my-zsh/themes/codex.zsh-theme"
     TEMP_FILE="$HOME/temp.zshrc"
-
+   
     sed "s/DX-SIMU/$name/g" "$INPUT_FILE" > "$TEMP_FILE" &&
     sed "s/DX-SIMU/$name/g" "$THEME_INPUT" > "$OUTPUT_THEME"
-
+ 
     if [[ $? -eq 0 ]]; then
         mv "$TEMP_FILE" "$OUTPUT_ZSHRC"
+        
+        
         echo "$name" > "$USERNAME_FILE"
-
+        
         clear
         echo
         echo
@@ -551,151 +586,122 @@ donotchange() {
         echo -e " ${A} ${c}Your Banner created ${g}Successfully¡${c}"
         echo
         sleep 1
+        sync_id
     else
         echo
         echo -e " ${E} ${r}Error occurred while processing the file."
         sleep 1
         rm -f "$TEMP_FILE"
     fi
-
     clear
 }
 
+
+
+
+
+
+
+
+
+
 banner() {
     clear
+    echo
 
-    local lines=(
-        "╔══╗─╔═══╗╔═╗─╔╗╔═╗─╔╗╔═══╗╔═══╗╔═╗╔═╗"
-        "║╔╗║─║╔═╗║║║╚╗║║║║╚╗║║║╔══╝║╔═╗║╚╗╚╝╔╝"
-        "║╚╝╚╗║║─║║║╔╗╚╝║║╔╗╚╝║║╚══╗║╚═╝║─╚╗╔╝"
-        "║╔═╗║║╚═╝║║║╚╗║║║║╚╗║║║╔══╝║╔╗╔╝─╔╝╚╗"
-        "║╚═╝║║╔═╗║║║─║║║║║─║║║║╚══╗║║║╚╗╔╝╔╗╚╗"
-        "╚═══╝╚╝─╚╝╚╝─╚═╝╚╝─╚═╝╚═══╝╚╝╚═╝╚═╝╚═╝"
-    )
+    center_banner() {
+        local color="$1"
+        local text="$2"
+        local width
+        local len
+        local spaces
+        local i
 
-    local term_width
-    local max_width
-    local left_padding
+        width=$(tput cols 2>/dev/null)
+        [ -z "$width" ] && width=80
 
-    term_width=$(tput cols 2>/dev/null)
-    term_width=${term_width:-80}
-    max_width=0
+        len=${#text}
+        spaces=$(( (width - len) / 2 ))
 
-    for line in "${lines[@]}"; do
-        (( ${#line} > max_width )) && max_width=${#line}
-    done
+        (( spaces < 0 )) && spaces=0
 
-    left_padding=$(( (term_width - max_width) / 2 ))
-    (( left_padding < 0 )) && left_padding=0
+        local pad=""
+        for ((i=0; i<spaces; i++)); do
+            pad+=" "
+        done
 
-    for line in "${lines[@]}"; do
-        printf "%${left_padding}s%s\n" "" "$line"
-    done | lolcat
+        echo -e "${pad}${color}${text}${n}"
+    }
 
+    center_banner "${y}" "╔═╗  ╔══╗ ╔═╗ ╗ ╔═╗ ╗ ╔══╗ ╔══╗ ╦  ╦"
+    center_banner "${y}" "║ ║  ║  ║ ║ ║ ║ ║ ║ ║ ║    ║  ║ ╚╗╔╝"
+    center_banner "${y}" "╠═╩╗ ╠══╣ ║ ║ ║ ║ ║ ║ ╠═╣  ╠═╦╝  ╠╣"
+    center_banner "${c}" "║  ║ ║  ║ ║ ║ ║ ║ ║ ║ ║    ║ ╚╗ ╔╝╚╗"
+    center_banner "${c}" "╚══╝ ╩  ╩ ╚ ╚═╝ ╚ ╚═╝ ╚══╝ ╩  ╩ ╩  ╩"
+    echo
+
+    if [ $random_number -eq 0 ]; then
+        echo -e "${b}╭════════════════════════⊷"
+        echo -e "${b}┃ ${g}[${n}ム${g}] ᴛɢ: ${y}t.me/Termuxcodex"
+        echo -e "${b}╰════════════════════════⊷"
+    else
+        echo -e "${b}╭══════════════════════════⊷"
+        echo -e "${b}┃ ${g}[${n}ム${g}] ᴛɢ: ${y}t.me/alphacodex369"
+        echo -e "${b}╰══════════════════════════⊷"
+    fi
+
+    echo
+    echo -e "${b}╭══ ${g}${D} ${y}ᴄᴏᴅᴇx ${g}${D}"
+    echo -e "${b}┃❁ ${g}ᴄʀᴇᴀᴛᴏʀ: ${y}ᴅx-ᴄᴏᴅᴇx"
+    echo -e "${b}┃❁ ${g}ᴅᴇᴠɪᴄᴇ: ${y}${VENDOR} ${MODEL}"
+    echo -e "${b}╰┈➤ ${g}Hey ${y}Dear"
     echo
 }
 
 setupx() {
-    dxnetcheck
-    banner
-
-    center_text() {
-        local text="$1"
-        local clean_text
-        local text_width
-        local padding
-        local terminal_width
-
-        terminal_width=$(tput cols 2>/dev/null || echo 80)
-        clean_text=$(printf "%b" "$text" | sed $'s/\033\\[[0-9;]*m//g')
-        text_width=${#clean_text}
-        padding=$(( (terminal_width - text_width) / 2 ))
-        ((padding < 0)) && padding=0
-
-        printf "%*s%b\n" "$padding" "" "$text"
-    }
-
-    center_text "${C} ${y}Detected System Setup¡"
-    center_text "${lm}"
-    center_text "${A} ${g}Updating Package..¡"
-    center_text "${dm}"
-    center_text "${A} ${g}Wait a few minutes.${n}"
-    center_text "${lm}"
+    tr
+    networkcheck
+    banner                                                                              
+    echo -e " ${C} ${y}Detected System Setup¡"
+    echo -e " ${lm}"
+    echo -e " ${A} ${g}Updating Package..¡"
+    echo -e " ${dm}"
+    echo -e " ${A} ${g}Wait a few minutes.${n}"
+    echo -e " ${lm}"
 
     spin "purge_legacy"
 
     $SUDO dpkg --configure -a >/dev/null 2>&1 </dev/null
-
-    run_job 'Update pkgs' spin update || \
-        echo -e "${E} Update failed. Check internet/mirror.${n}"
-
-    run_job 'Upgrade pkgs' spin upgrade || \
-        echo -e "${D} Upgrade skipped, continuing.${n}"
+    run_job 'Update pkgs' spin update || { echo -e "${E} Update failed. Check internet/mirror.${n}"; FAILED+=("update"); }
+    run_job 'Upgrade pkgs' spin upgrade || echo -e "${D} Upgrade skipped, continuing.${n}"
 
     command -v tput >/dev/null 2>&1 || {
-        if ((IS_TERMUX)); then
-            spin "pkg" ncurses-utils
-        else
-            spin "pkg" ncurses-bin
-        fi
+        if ((IS_TERMUX)); then spin "pkg" ncurses-utils; else spin "pkg" ncurses-bin; fi
     }
 
     if ((IS_TERMUX)); then
-        packages=(
-            git
-            python
-            ncurses-utils
-            figlet
-            termux-api
-            lsd
-            zsh
-            ruby
-            eza
-        )
+        packages=(git python ncurses-utils jq figlet termux-api lsd zsh ruby eza)
     else
-        packages=(
-            git
-            python3
-            python3-pip
-            ncurses-bin
-            figlet
-            lsd
-            zsh
-            ruby
-            eza
-        )
+        packages=(git python3 python3-pip ncurses-bin jq figlet lsd zsh ruby eza)
     fi
 
     for w in "${packages[@]}"; do
         installed "$w" && continue
-
         spin "pkg" "$w" || {
             pm update >/dev/null 2>&1 </dev/null
-            spin "pkg" "$w" || true
+            spin "pkg" "$w" || FAILED+=("$w")
         }
     done
 
     hash -r
-
-    # Install lolcat for the loading animation.
-    spin "lolcat"
+    
 
     mkdir -p "$HOME/.codex"
 
-    spin "git_clone" \
-        "https://github.com/ohmyzsh/ohmyzsh.git" \
-        "$HOME/.oh-my-zsh" || true
-
+    spin "git_clone" "https://github.com/ohmyzsh/ohmyzsh.git" "$HOME/.oh-my-zsh" || FAILED+=("oh-my-zsh")
     if [[ -d "$HOME/.oh-my-zsh" ]]; then
-        spin "git_clone" \
-            "https://github.com/zsh-users/zsh-autosuggestions" \
-            "$HOME/.oh-my-zsh/plugins/zsh-autosuggestions" \
-            || true
-
-        spin "git_clone" \
-            "https://github.com/zsh-users/zsh-syntax-highlighting.git" \
-            "$HOME/.oh-my-zsh/plugins/zsh-syntax-highlighting" \
-            || true
+        spin "git_clone" "https://github.com/zsh-users/zsh-autosuggestions" "$HOME/.oh-my-zsh/plugins/zsh-autosuggestions" || FAILED+=("zsh-autosuggestions")
+        spin "git_clone" "https://github.com/zsh-users/zsh-syntax-highlighting.git" "$HOME/.oh-my-zsh/plugins/zsh-syntax-highlighting" || FAILED+=("zsh-syntax-highlighting")
     fi
 
     if [ -d "$HOME/CODEX" ]; then
@@ -704,29 +710,24 @@ setupx() {
         banner
         echo -e " ${A} ${p}Updating Completed...!¡"
         echo -e " ${dm}"
-
         clear
         banner
-
         echo -e " ${C} ${c}Package Setup Your System..${n}"
         echo
         echo -e " ${A} ${g}Wait a few minutes.${n}"
-
+       
         if [ -d "/data/data/com.termux/files/usr/" ]; then
             setup_termux_paths
         else
             setup_linux_paths
         fi
-
-        donotchange
-
+       
+        setup_banner
         clear
         banner
-
         echo -e " ${C} ${c}Type ${g}exit ${c} then ${g}enter ${c}Now Open Your Terminal${n}"
         echo
         sleep 3
-
         cd "$HOME"
         rm -rf "$HOME/CODEX"
         kill -9 $PPID 2>/dev/null
