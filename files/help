@@ -29,14 +29,13 @@ if [ -f "$USERNAME_FILE" ]; then
     username=$(cat "$USERNAME_FILE")
 fi
 
-random_number=$(( RANDOM % 2 ))
 
 # Exit Trap Function
 exit_script() {
     echo
     echo -e "${c}              (\_/)"
     echo -e "              (${y}^_^${c})     ${A} ${g}Hey dear${c}"
-    echo -e "             ⊂(___)づ  ⋅˚₊‧ ଳ ‧₊˚ ⋅"
+    echo -e "             ⊂(___)づ  ⋅˚₊‧ ⌘ ‧₊˚ ⋅"
     echo
     echo -e " ${A} ${c}Exiting ${g}help menu \033[1;36m"
     echo
@@ -53,12 +52,10 @@ else
     MODEL=$(hostname)
     VENDOR=$(uname -o)
 fi
-
 devicename="${VENDOR} ${MODEL}"
 
 # Disk Usage Function
 THRESHOLD=100
-
 check_disk_usage() {
     local threshold=${1:-$THRESHOLD}
     local total_size
@@ -78,24 +75,16 @@ check_disk_usage() {
 
 data=$(check_disk_usage)
 
-if [ $random_number -eq 0 ]; then
-    echo -e "\n\n              ${g}Hey ${y}$username"
-    echo -e "${c}         (\_/)"
-    echo -e "         (${y}^ω^${c})     ${g}I'm Dx-Simu${c}"
-    echo -e "        ⊂(___)づ  ⋅˚₊‧ ଳ ‧₊˚ ⋅"
-    echo
-    echo -e " ${A} ${c}All Command ${g}Codex Banner¡${c}"
-else
-    echo -e "\n\n              ${g}Hey ${y}$username"
-    echo -e "${c}         (\_/)"
-    echo -e "         (${y}^ω^${c})     ${g}I'm Dx-Simu${c}"
-    echo -e "        ⊂(___)づ  ⋅˚₊‧ ଳ ‧₊˚ ⋅"
-    echo
-    echo -e " ${A} ${c}All Command ${g}Codex Banner¡${c}"
-fi
+clear
+echo -e "\n\n              ${g}Hey ${y}$username"
+echo -e "${c}         (\_/)"
+echo -e "         (${y}^ω^${c})     ${g}I'm Dx-Simu${c}"
+echo -e "        ⊂(___)づ  ⋅˚₊‧ ⌘ ‧₊˚ ⋅"
+echo
+echo -e " ${A} ${c}All Command ${g}Codex Banner¡${c}"
 
 # Info Section
-echo -e "\n${b}╭══ ${g}〄 ${y}ᴄᴏᴅᴇx ${g}〄"
+echo -e "\n${b}╭══ ${g}❖ ${y}ᴄᴏᴅᴇx ${g}❖"
 echo -e "${b}┃❁ ${g}ᴄʀᴇᴀᴛᴏʀ: ${y}ᴅx-ᴄᴏᴅᴇx"
 echo -e "${b}┃❁ ${g}ᴅᴇᴠɪᴄᴇ: ${y}${devicename}"
 echo -e "${b}┃❁ ${g}ᴅɪꜱᴋ: ${y}${data}"
@@ -112,6 +101,9 @@ echo -e "${b}┃ ${p}❏ ${g}help       ${p}[ᴄᴏᴅᴇx ʜᴇʟᴘ ᴍᴇɴ�
 echo -e "${b}┃ ${p}❏ ${g}codex      ${p}[ᴄʜᴀɴɢᴇ ᴅᴇꜱɪɢɴ]"
 echo -e "${b}┃ ${p}❏ ${g}bname      ${p}[ᴄʜᴀɴɢᴇ ʙᴀɴɴᴇʀ ɴᴀᴍᴇ]"
 echo -e "${b}┃ ${p}❏ ${g}unistall   ${p}[ᴜɴɪɴꜱᴛᴀʟʟ ꜱᴄʀɪᴘᴛ/ᴛᴏᴏʟꜱ]"
+echo -e "${b}┃ ${p}❏ ${g}dev        ${p}[ʀᴇᴘᴏʀᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ]"
+echo -e "${b}┃ ${p}❏ ${g}report     ${p}[ʀᴇᴘᴏʀᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ]"
+echo -e "${b}┃ ${p}❏ ${g}update     ${p}[ᴜᴘᴅᴀᴛᴇ ᴄᴏᴅᴇx ʙᴀɴɴᴇʀ]"
 echo -e "${b}╰═══════════════════════⊷"
 echo
 echo -e "${b}╭═════❂ ${g}${aHELL} ᴍɪɴɪ ᴄᴏᴍᴍᴀɴᴅ ${b}❂═════⊷"
@@ -122,3 +114,5 @@ echo -e "${b}┃ ${p}❏ ${g}clear n  ${p}[ᴄʟᴇᴀʀ sᴄʀᴇᴇɴ ᴅᴇғ
 echo -e "${b}┃ ${p}❏ ${g}exit     ${p}[ᴇxɪᴛ ᴅᴇғᴀᴜʟᴛ]"
 echo -e "${b}┃ ${p}❏ ${g}exit x   ${p}[ᴇxɪᴛ ᴀᴅᴠᴀɴᴄᴇ]"
 echo -e "${b}╰═══════════════════════⊷"
+
+

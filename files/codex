@@ -5,6 +5,7 @@ export TERMINAL="\ue7a2"
 export PKGS="\uf8d6"
 export CAL="\uf073"
 
+# Colors 
 r='\033[91m'
 p='\033[1;95m'
 y='\033[1;93m'
@@ -12,14 +13,16 @@ g='\033[1;92m'
 n='\033[0m'
 b='\033[1;94m'
 c='\033[1;96m'
-D='\033[1;92m[\033[1;00m〄\033[1;92m]\033[1;93m'
+
+# Symbol 
+D='\033[1;92m[\033[1;00m❖\033[1;92m]\033[1;93m'
 A='\033[1;92m[\033[1;00m+\033[1;92m]\033[1;92m'
 
 if [ -d "/data/data/com.termux/files/usr/" ]; then
-    icon="〄"
+    icon="❖"
     export D1="$HOME/.termux"
 else
-    icon="ଲ"
+    icon="⌘"
     export D1="$HOME/.CODEX"
 fi
 
@@ -312,9 +315,8 @@ display_menu() {
     elif [ "$STATE" == "ABOUT" ]; then
         echo -e " ${g}[${n}</>${g}]  \e[4m${p}About CODEX\e[0m ${g}▪${n}"
         echo
-        echo -e "     ${c}Developer: ${g}Dx-Codex"
-        echo -e "     ${c}Version:   ${g}1.6"
-        echo -e "     ${c}Telegram:  ${g}t.me/Termuxcodex"
+        echo -e "     ${c}Author: ${g}MOHAMMAD ALAMIN"
+        echo -e "     ${c}Version:   ${g}1.0.0"
         echo
         echo -e " ${g}[${n}${g}] ${c}[0] Back ${g}[${n}${g}] ${n}"
 

@@ -1,4 +1,3 @@
-
 ZSH_THEME="codex"
 
 export TERM="xterm-256color"
@@ -35,28 +34,46 @@ if [ -f "$PLUGINS_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh
 fi
 
 if command -v lsd >/dev/null 2>&1; then
-    alias la='lsd -l --blocks size,name --color always | column -c $(tput cols)'
-    alias ls='lsd -l --blocks size,name --color always'
-    alias lt='lsd --tree --blocks size,name --color always --icon always'
+alias la='lsd -l --blocks size,name --color always | column -c $(tput cols)'
+alias ls='lsd -l --blocks size,name --color always'
+alias lt='lsd --tree --blocks size,name --color always --icon always'
 fi
 
 [ -f "$CODEX_DIR/uninstall" ] && alias uninstall="$CODEX_DIR/uninstall"
 [ -f "$CODEX_DIR/dev" ] && alias dev="$CODEX_DIR/dev"
 [ -f "$CODEX_DIR/codex" ] && alias codex="$CODEX_DIR/codex"
 [ -f "$CODEX_DIR/dev" ] && alias report="$CODEX_DIR/dev"
+[ -f "$CODEX_DIR/update" ] && alias update="$CODEX_DIR/update"
 [ -f "$CODEX_DIR/bname" ] && alias bname="$CODEX_DIR/bname"
 [ -f "$CODEX_DIR/help" ] && alias help="$CODEX_DIR/help"
 
+# Colors
 r='\033[91m'
+p='\033[1;95m'
 y='\033[1;93m'
 g='\033[1;92m'
 n='\033[0m'
 b='\033[1;94m'
 c='\033[1;96m'
 
+# Symbol 
+D='\033[1;92m[\033[1;00m❖\033[1;92m]\033[1;93m'
 E='\033[1;92m[\033[1;00m×\033[1;92m]\033[1;91m'
 A='\033[1;92m[\033[1;00m+\033[1;92m]\033[1;92m'
+C='\033[1;92m[\033[1;00m</>\033[1;32m]\033[1;92m'
+lm='\033[96m▱▱▱▱▱▱▱▱▱▱▱▱\033[0m❖\033[96m▱▱▱▱▱▱▱▱▱▱▱▱\033[1;00m'
+dm='\033[93m▱▱▱▱▱▱▱▱▱▱▱▱\033[0m❖\033[93m▱▱▱▱▱▱▱▱▱▱▱▱\033[1;00m'
 
+# Icons
+aHELL="\uf489"
+USER="\uf007"
+TERMINAL="\ue7a2"
+PKGS="\uf8d6"
+UPT="\uf49b"
+CAL="\uf073"
+
+bol='\033[1m'
+bold="${bol}\e[4m"
 THRESHOLD=100
 
 check_disk_usage() {
@@ -64,14 +81,12 @@ check_disk_usage() {
     local total_size
     local used_size
     local disk_usage
-
+   
     total_size=$(df -h "$HOME" | awk 'NR==2 {print $2}')
     used_size=$(df -h "$HOME" | awk 'NR==2 {print $3}')
     disk_usage=$(df "$HOME" | awk 'NR==2 {print $5}' | sed 's/%//g')
 
-    if [ -z "$disk_usage" ]; then
-        disk_usage=0
-    fi
+    if [ -z "$disk_usage" ]; then disk_usage=0; fi
 
     if [ "$disk_usage" -ge "$threshold" ]; then
         echo -e " ${g}[${n}${g}] ${r}WARN: ${c}Disk Full ${g}${disk_usage}% ${c}| ${c}U${g}${used_size} ${c}of ${c}T${g}${total_size}"
@@ -81,298 +96,163 @@ check_disk_usage() {
 }
 
 banner() {
-    command clear
+    clear
+    echo
 
-    local lines=(
-        "╔══╗─╔═══╗╔═╗─╔╗╔═╗─╔╗╔═══╗╔═══╗╔═╗╔═╗"
-        "║╔╗║─║╔═╗║║║╚╗║║║║╚╗║║║╔══╝║╔═╗║╚╗╚╝╔╝"
-        "║╚╝╚╗║║─║║║╔╗╚╝║║╔╗╚╝║║╚══╗║╚═╝║─╚╗╔╝"
-        "║╔═╗║║╚═╝║║║╚╗║║║║╚╗║║║╔══╝║╔╗╔╝─╔╝╚╗"
-        "║╚═╝║║╔═╗║║║─║║║║║─║║║║╚══╗║║║╚╗╔╝╔╗╚╗"
-        "╚═══╝╚╝─╚╝╚╝─╚═╝╚╝─╚═╝╚═══╝╚╝╚═╝╚═╝╚═╝"
-    )
+    center_banner() {
+        local color="$1"
+        local text="$2"
+        local width
+        local len
+        local spaces
+        local i
 
-    local term_width
-    local max_width=0
-    local left_padding
+        width=$(tput cols 2>/dev/null)
+        [ -z "$width" ] && width=80
 
-    term_width=$(tput cols 2>/dev/null)
-    term_width=${term_width:-80}
+        len=${#text}
+        spaces=$(( (width - len) / 2 ))
 
-    for line in "${lines[@]}"; do
-        (( ${#line} > max_width )) && max_width=${#line}
-    done
+        (( spaces < 0 )) && spaces=0
 
-    left_padding=$(( (term_width - max_width) / 2 ))
+        local pad=""
+        for ((i=0; i<spaces; i++)); do
+            pad+=" "
+        done
 
-    (( left_padding < 0 )) && left_padding=0
+        echo -e "${pad}${color}${text}${n}"
+    }
 
-    for line in "${lines[@]}"; do
-        printf "%*s%s\n" "$left_padding" "" "$line"
-    done | lolcat
-
+    center_banner "${y}" "╔═╗  ╔══╗ ╔═╗ ╗ ╔═╗ ╗ ╔══╗ ╔══╗ ╦  ╦"
+    center_banner "${y}" "║ ║  ║  ║ ║ ║ ║ ║ ║ ║ ║    ║  ║ ╚╗╔╝"
+    center_banner "${y}" "╠═╩╗ ╠══╣ ║ ║ ║ ║ ║ ║ ╠═╣  ╠═╦╝  ╠╣"
+    center_banner "${c}" "║  ║ ║  ║ ║ ║ ║ ║ ║ ║ ║    ║ ╚╗ ╔╝╚╗"
+    center_banner "${c}" "╚══╝ ╩  ╩ ╚ ╚═╝ ╚ ╚═╝ ╚══╝ ╩  ╩ ╩  ╩"
     echo
 }
 
 spin() {
     local label="Updating Tools"
     local pos=0 dir=1 i bar
-
+   
     while kill -0 "$pid" 2>/dev/null; do
         bar=""
-
         for ((i=0; i<10; i++)); do
-            if ((i >= pos && i < pos+3)); then
-                bar+="${g}▰${n}"
-            else
-                bar+="${c}▱${n}"
-            fi
+            if ((i >= pos && i < pos+3)); then bar+="${g}▰${n}"; else bar+="${c}▱${n}"; fi
         done
-
-        printf '\r\033[2K %b[%b%s%b] %b' \
-            "$g" "$n" "$label" "$g" "$bar"
-
+        printf '\r\033[2K %b[%b%s%b] %b' "$g" "$n" "$label" "$g" "$bar"
         sleep 0.1 2>/dev/null
-
         ((pos+=dir))
-
-        if ((pos >= 7)); then
-            dir=-1
-        elif ((pos <= 0)); then
-            dir=1
-        fi
+        if ((pos >= 7)); then dir=-1; elif ((pos <= 0)); then dir=1; fi
     done
-
+   
     wait "$pid" 2>/dev/null
     local rc=$?
-
     bar=""
-
     if ((rc == 0)); then
-        for ((i=0; i<10; i++)); do
-            bar+="${g}▰${n}"
-        done
-
-        printf '\r\033[2K %b[%b%s%b] %b | %bupdated%b\n' \
-            "$g" "$n" "$label" "$g" "$bar" "$g" "$n"
+        for ((i=0; i<10; i++)); do bar+="${g}▰${n}"; done
+        printf '\r\033[2K %b[%b%s%b] %b | %bupdated%b\n' "$g" "$n" "$label" "$g" "$bar" "$g" "$n"
     else
-        for ((i=0; i<10; i++)); do
-            bar+="${c}▱${n}"
-        done
-
-        printf '\r\033[2K %b[%b%s%b] %b | %bFAIL%b\n' \
-            "$g" "$n" "$label" "$g" "$bar" "$r" "$n"
+        for ((i=0; i<10; i++)); do bar+="${c}▱${n}"; done
+        printf '\r\033[2K %b[%b%s%b] %b | %bFAIL%b\n' "$g" "$n" "$label" "$g" "$bar" "$r" "$n"
     fi
 }
 
-CODEX_REPO="https://github.com/Alpha-Codex369/CODEX.git"
+if [ -d "$HOME/CODEX" ]; then
+    rm -rf "$HOME/CODEX"
+fi
+CODEX="https://codex-server-mauve.vercel.app"
 mkdir -p "$D1"
 UPDATE_LOG="$HOME/.codex_update_id.txt"
 
 udp() {
-    if ! command -v git >/dev/null 2>&1; then
-        return 0
+    if [ -d "$HOME/CODEX" ]; then
+        rm -rf "$HOME/CODEX"
     fi
+    if command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+        local update_data=$(curl -s --connect-timeout 3 "$CODEX/update" 2>/dev/null)
+        local server_id=$(echo "$update_data" | jq -r '.id' 2>/dev/null | tr -d '[:space:]')
+        local server_msg=$(echo "$update_data" | jq -r '.message' 2>/dev/null)
 
-    local latest_id=""
-    local current_id=""
-    local latest_version=""
-    local installed_id=""
-
-    latest_id=$(git ls-remote "$CODEX_REPO" HEAD 2>/dev/null | awk '{print $1}')
-
-    if [ -z "$latest_id" ]; then
-        return 0
-    fi
-
-    if [ -f "$UPDATE_LOG" ]; then
-        current_id=$(cat "$UPDATE_LOG" 2>/dev/null | tr -d '[:space:]')
-    fi
-
-    if [ -z "$current_id" ] && [ -d "$HOME/CODEX/.git" ]; then
-        installed_id=$(git -C "$HOME/CODEX" rev-parse HEAD 2>/dev/null | tr -d '[:space:]')
-        current_id="$installed_id"
-    fi
-
-    if [ -z "$current_id" ]; then
-        echo "$latest_id" > "$UPDATE_LOG"
-        return 0
-    fi
-
-    if [ "$current_id" = "$latest_id" ]; then
-        return 0
-    fi
-
-    latest_version=$(curl -fsSL --connect-timeout 5 \
-        "https://raw.githubusercontent.com/Alpha-Codex369/CODEX/HEAD/version" \
-        2>/dev/null | head -n 1 | tr -d '[:space:]')
-
-    if [ -z "$latest_version" ]; then
-        latest_version="Unknown"
-    fi
-
-    banner
-
-    echo -e " ${A} ${c}Update Available${n}"
-    echo -e " ${c}New Version:${n} ${g}${latest_version}${n}"
-    echo
-
-    printf " ${y}Do you want to update now? ${c}[Y/n]${n} "
-
-    local answer=""
-    read -r answer
-
-    case "$answer" in
-
-        Y|y)
-            echo
-            echo -e " ${A} ${g}Starting update...${n}"
-            sleep 1
-
-            cd "$HOME" || return 1
-
-            rm -rf "$HOME/CODEX"
-
-            git clone "$CODEX_REPO" "$HOME/CODEX" >/dev/null 2>&1 &
-            pid=$!
-
-            spin
-
-            if [ ! -d "$HOME/CODEX" ]; then
-                echo
-                echo -e " ${E} ${r}Update download failed.${n}"
-                sleep 2
-                command clear
-                draw_dashboard
-                return 1
+        if [ -n "$server_id" ] && [ "$server_id" != "null" ]; then
+            local current_id=""
+            if [ -f "$UPDATE_LOG" ]; then
+                current_id=$(cat "$UPDATE_LOG" 2>/dev/null | tr -d '[:space:]')
             fi
 
-            cd "$HOME/CODEX" || return 1
+            if [ "$current_id" != "$server_id" ]; then
+                echo "$server_id" > "$UPDATE_LOG"
 
-            echo
-            echo -e " ${A} ${g}Installing update...${n}"
-
-            if bash install.sh; then
-
-                echo "$latest_id" > "$UPDATE_LOG"
-
-                echo
-                echo -e " ${A} ${g}Update completed successfully.${n}"
-                sleep 2
-
-                command clear
-                draw_dashboard
-
-            else
-
-                echo
-                echo -e " ${E} ${r}Update installation failed.${n}"
-                sleep 2
-
-                command clear
-                draw_dashboard
-
-                return 1
+                banner
+                echo -e " ${A} ${c}Tools Updated ${n}| ${c}New ${g}$server_msg"
+                sleep 3
+                cd "$HOME" || return
+                rm -rf CODEX
+               
+                git clone https://github.com/Alpha-Codex369/CODEX.git >/dev/null 2>&1 &
+                pid=$!
+                spin
+               
+                if [ -d "CODEX" ]; then
+                    cd CODEX || return
+                    bash install.sh
+                fi
             fi
-            ;;
-
-        N|n|"")
-            command clear
-            draw_dashboard
-            ;;
-
-        *)
-            command clear
-            draw_dashboard
-            ;;
-    esac
-
-    return 0
+        fi
+    fi
 }
 
 load() {
     command clear
-
-    echo -e "${r}●${n}"
+    echo -e "${TERMINAL}${r}●${n}"
     sleep 0.2
-
     command clear
-
-    echo -e "${r}●${y}●${n}"
+    echo -e "${TERMINAL}${r}●${y}●${n}"
     sleep 0.2
-
     command clear
-
-    echo -e "${r}●${y}●${b}●${n}"
+    echo -e "${TERMINAL}${r}●${y}●${b}●${n}"
     sleep 0.2
 }
 
-PUT() {
-    echo -en "\033[${1};${2}H"
-}
-
-HIDECURSOR() {
-    echo -en "\033[?25l"
-}
-
-NORM() {
-    printf "\033(B\033[?12l\033[?25h"
-}
+PUT() { echo -en "\033[${1};${2}H"; }
+DRAW() { echo -en "\033%"; echo -en "\033(0"; }
+WRITE() { echo -en "\033(B"; }
+HIDECURSOR() { echo -en "\033[?25l"; }
+NORM() { printf "\033(B\033[?12l\033[?25h"; }
 
 draw_dashboard() {
     local data=$(check_disk_usage)
     local widths=$(stty size 2>/dev/null | awk '{print $2}')
-
-    if [ -z "$widths" ] || [ "$widths" -lt 10 ]; then
-        widths=$(tput cols 2>/dev/null || echo 80)
-    fi
+    if [ -z "$widths" ] || [ "$widths" -lt 10 ]; then widths=$(tput cols 2>/dev/null || echo 80); fi
 
     local width=$widths
     local var=$((width - 2))
-    local center=$(( (width - 16) / 2 + 2 ))
-
-    if [ $center -lt 1 ]; then
-        center=1
-    fi
-
     local var2=$(printf '═%.0s' $(seq 1 $var))
     local var3=$(printf ' %.0s' $(seq 1 $var))
+    local var4=$((width - 20))
+    if [ $var4 -lt 1 ]; then var4=1; fi
 
     local prefix="${TERMINAL}${r}●${y}●${b}●${n}"
     local clean_prefix=$(echo -e "$prefix" | sed 's/\x1b\[[0-9;]*m//g')
     local prefix_len=${#clean_prefix}
-
     local clean_data=$(echo -e "${data}" | sed 's/\x1b\[[0-9;]*m//g')
     local data_len=${#clean_data}
 
     local data_start=$(((width - data_len) / 2))
     local padding=$((data_start - prefix_len))
-
-    if [ $padding -lt 0 ]; then
-        padding=0
-    fi
+    if [ $padding -lt 0 ]; then padding=0; fi
 
     local spaces=$(printf '%*s' $padding "")
-
-    # Get current CODEX version from GitHub
-    local CODEX_VERSION
-    CODEX_VERSION=$(curl -fsSL --connect-timeout 5 \
-        "https://raw.githubusercontent.com/Alpha-Codex369/CODEX/HEAD/version" \
-        2>/dev/null | head -n 1 | tr -d '[:space:]')
-
-    [ -z "$CODEX_VERSION" ] && CODEX_VERSION="Unknown"
 
     PUT 1 1
     echo -e "${prefix}${spaces}${data}${c}"
 
     PUT 2 1
     echo -e "\033[36;1m╔${var2}╗\033[0m"
-
     for ((i=3; i<=10; i++)); do
         PUT $i 1
         echo -e "\033[36;1m║${var3}║\033[0m"
     done
-
     PUT 11 1
     echo -e "\033[36;1m╚${var2}╝\033[0m"
 
@@ -380,35 +260,41 @@ draw_dashboard() {
 
     if command -v simu >/dev/null 2>&1; then
         if command -v codecat >/dev/null 2>&1; then
-            simu -w $width "BAN, X" | \
-                python3 "$(command -v codecat)" 2>/dev/null || \
-                simu -w $width "BAN, X" | \
-                codecat -random 2>/dev/null || \
-                simu -w $width "BAN, X"
+            simu -w $width "DX-SIMU" | python3 "$(command -v codecat)" 2>/dev/null || simu -w $width "DX-SIMU" | codecat -random 2>/dev/null || simu -w $width "DX-SIMU"
         else
-            simu -w $width "BAN, X"
+            simu -w $width "DX-SIMU"
         fi
     fi
 
     PUT 2 1
     echo -e "\033[36;1m╔${var2}╗\033[0m"
-
     for ((i=3; i<=10; i++)); do
         PUT $i 1
-        printf "\033[36;1m║\033[0m"
-
+        echo -e "\033[36;1m║\033[0m"
         PUT $i $width
-        printf "\033[36;1m║\033[0m"
+        echo -e "\033[36;1m║\033[0m"
     done
-
     PUT 11 1
     echo -e "\033[36;1m╚${var2}╝\033[0m"
 
-    PUT 10 ${center}
-    echo -e "\e[1;32m[\e[0m\uf489\e[1;32m] \e[1;36mCODEX \e[1;36m${CODEX_VERSION}\e[0m"
+    PUT 10 ${var4}
+    echo -e "\e[1;32m[\e[0m\uf489\e[1;32m] \e[1;36mCODEX \e[1;36m1.6\e[0m"
 
     PUT 12 1
+    local ads1=""
+    if command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+        ads1=$(curl -s --connect-timeout 2 "$CODEX/ads" | jq -r '.message' 2>/dev/null)
+    fi
 
+    if [ -z "$ads1" ] || [ "$ads1" = "null" ]; then
+        local DATE=$(date +"%Y-%b-%a ${g}—${c} %d")
+        local TM=$(date +"%I:%M:%S ${g}— ${c}%p")
+        echo -e " ${g}[${n}${CAL}${g}] ${c}${TM} ${g}| ${c}${DATE}"
+    else
+        echo -e " ${g}[${n}${PKGS}${g}] ${c}Ｃｏｄｅｘ: ${g}$ads1"
+    fi
+
+    PUT 13 1
     NORM
 }
 
@@ -420,11 +306,10 @@ smart_clear() {
         draw_dashboard
     fi
 }
-
 alias clear='smart_clear'
 
+udp &!
 HIDECURSOR
 load
 command clear
 draw_dashboard
-udp
